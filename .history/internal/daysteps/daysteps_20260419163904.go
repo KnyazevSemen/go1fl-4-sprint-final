@@ -1,0 +1,66 @@
+package daysteps
+
+import (
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const (
+	// Длина одного шага в метрах
+	stepLength = 0.65
+	// Количество метров в одном километре
+	mInKm = 1000
+)
+
+func parsePackage(data string) (int, time.Duration, error) {
+	sourceData := strings.Split(data, ",")
+
+	if len(sourceData) != 2 {
+		return 0, 0, errors.New("неверный формат: ожидается 2 значения — количество шагов и продолжительность")
+	}
+
+	steps, err := strconv.Atoi(sourceData[0])
+	if err != nil {
+		return 0, 0, fmt.Errorf("некорректное количество шагов: %w", err)
+	}
+
+	if steps <= 0 {
+		return 0, 0, errors.New("количество шагов должно быть больше 0")
+	}
+
+	duration, err := time.ParseDuration(sourceData[1])
+	if err != nil {
+		return 0, 0, fmt.Errorf("неверная продолжительность: %w", err)
+	}
+
+	return steps, duration, nil
+
+}
+
+func DayActionInfo(data string, weight, height float64) string {
+	steps, duration, err := parsePackage(data)
+	if err != nil {
+		fmt.Println("ошибка от parsePackage:", err)
+		return ""
+	}
+
+	if steps <= 0 {
+		return ""
+	}
+
+	distOfMeters := float64(steps) * stepLength
+	distOfKm := distOfMeters / mInKm
+
+	calories := WalkingSpentCalories(steps, weight, height)
+
+	result := fmt.Sprintf(
+		"Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.",
+		steps, distOfKm, calories,
+	)
+
+	return result
+
+}

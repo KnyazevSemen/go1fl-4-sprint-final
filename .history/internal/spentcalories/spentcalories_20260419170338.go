@@ -1,0 +1,99 @@
+package spentcalories
+
+import (
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// Основные константы, необходимые для расчетов.
+const (
+	lenStep                    = 0.65 // средняя длина шага.
+	mInKm                      = 1000 // количество метров в километре.
+	minInH                     = 60   // количество минут в часе.
+	stepLengthCoefficient      = 0.45 // коэффициент для расчета длины шага на основе роста.
+	walkingCaloriesCoefficient = 0.5  // коэффициент для расчета калорий при ходьбе
+)
+
+func parseTraining(data string) (int, string, time.Duration, error) {
+	dataInParts := strings.Split(data, ",")
+
+	if len(dataInParts) != 3 {
+		return 0, "", 0, errors.New("неверный формат данных: ожидается 3 значения — количество шагов, вид и продолжительность активности")
+	}
+
+	steps, err := strconv.Atoi(dataInParts[0])
+	if err != nil {
+		return 0, "", 0, fmt.Errorf("некорректное количество шагов: %w", err)
+	}
+
+	if steps <= 0 {
+		return 0, "", 0, errors.New("количество шагов должно быть больше 0")
+	}
+
+	activity := dataInParts[1]
+
+	duration, err := time.ParseDuration(dataInParts[2])
+	if err != nil {
+		return 0, "", 0, fmt.Errorf("неверная продолжительность: %w", err)
+	}
+
+	return steps, activity, duration, nil
+}
+
+func distance(steps int, height float64) float64 {
+	lengthOfStep := height * stepLengthCoefficient
+
+	totalDistanceMeters := float64(steps) * lengthOfStep
+
+	distOfKm := totalDistanceMeters / mInKm
+
+	return distOfKm
+}
+
+func meanSpeed(steps int, height float64, duration time.Duration) float64 {
+	if duration <= 0 {
+		return 0
+	}
+
+	distOfKm := distance(steps, height)
+
+	durationOfHours := duration.Hours()
+
+	speed := distOfKm / durationOfHours
+
+	return speed
+}
+
+func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
+	if steps <= 0 {
+		return 0, errors.New("количество шагов должно быть больше 0")
+	}
+	if weight <= 0 {
+		return 0, errors.New("вес должен быть больше 0")
+	}
+	if height <= 0 {
+		return 0, errors.New("рост должен быть больше 0")
+	}
+	if duration <= 0 {
+		return 0, errors.New("продолжительность должна быть больше 0")
+	}
+
+	meanSpeed := meanSpeed(steps, height, duration)
+
+	if meanSpeed == 0 {
+		return 0, errors.New("не удалось рассчитать скорость")
+	}
+
+	durationOfMinutes := duration.Minutes()
+}
+
+func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
+	// TODO: реализовать функцию
+}
+
+func TrainingInfo(data string, weight, height float64) (string, error) {
+	// TODO: реализовать функцию
+}
