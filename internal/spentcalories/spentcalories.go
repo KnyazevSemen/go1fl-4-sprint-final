@@ -149,6 +149,7 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 	speed := meanSpeed(steps, height, duration)
 
 	switch activity {
+
 	case "Ходьба":
 		calories, errorCalories = WalkingSpentCalories(steps, weight, height, duration)
 
